@@ -29,23 +29,28 @@ const LogsPanel = ({ logs }: LogsPanelProps) => {
           </thead>
           <tbody>
             {logs.length > 0 ? (
-              logs.map((log) => (
-                <tr
-                  key={log.id}
-                  className="border-b border-app-border hover:bg-surface-hover transition-colors duration-150"
-                >
-                  <td className="py-3 px-4 text-sm text-foreground">{log.action_type}</td>
-                  <td className="py-3 px-4 text-sm text-foreground">
-                    {new Date(log.timestamp).toLocaleString()}
-                  </td>
-                  <td className="py-3 px-4 text-sm text-foreground">
-                    {log.applied ? "Yes" : "No"}
-                  </td>
-                  <td className="max-w-sm break-words py-3 px-4 text-sm text-foreground">
-                    {formatTransformationDetails(log.action_details)}
-                  </td>
-                </tr>
-              ))
+              logs.map((log) => {
+                const details = formatTransformationDetails(log.action_details);
+                return (
+                  <tr
+                    key={log.id}
+                    className="border-b border-app-border hover:bg-surface-hover transition-colors duration-150"
+                  >
+                    <td className="py-3 px-4 text-sm text-foreground">{log.action_type}</td>
+                    <td className="py-3 px-4 text-sm text-foreground">
+                      {new Date(log.timestamp).toLocaleString()}
+                    </td>
+                    <td className="py-3 px-4 text-sm text-foreground">
+                      {log.applied ? "Yes" : "No"}
+                    </td>
+                    <td className="py-3 px-4 text-sm text-foreground">
+                      <span className="block max-w-sm truncate" title={details}>
+                        {details}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })
             ) : (
               <tr>
                 <td colSpan={4}>

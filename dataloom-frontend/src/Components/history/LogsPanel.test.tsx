@@ -55,4 +55,49 @@ describe("transformation details", () => {
     rerender(<LogsPanel logs={[]} />);
     expect(screen.getByRole("cell")).toHaveAttribute("colspan", "4");
   });
+
+  it("truncates long details and exposes the full value through the hover title", () => {
+    const columns = Array.from({ length: 15 }, (_, index) => `Column${index + 1}`);
+    const actionDetails = { drop_duplicate: { columns, keep: "first" } };
+    const fullDetails = format(actionDetails);
+    render(
+      <LogsPanel
+        logs={[
+          {
+            id: 2,
+            action_type: "dropDuplicate",
+            timestamp: "2026-01-01T00:00:00Z",
+            applied: true,
+            action_details: actionDetails,
+          },
+        ]}
+      />,
+    );
+
+    const details = screen.getByTitle(fullDetails);
+    expect(details).toHaveClass("truncate");
+    expect(details).toHaveTextContent(fullDetails);
+  });
+
+  it("keeps short details fully visible and matches the hover title", () => {
+    const actionDetails = { parameters: { column: "Age", condition: ">", value: "25" } };
+    const fullDetails = format(actionDetails);
+    render(
+      <LogsPanel
+        logs={[
+          {
+            id: 3,
+            action_type: "filter",
+            timestamp: "2026-01-01T00:00:00Z",
+            applied: true,
+            action_details: actionDetails,
+          },
+        ]}
+      />,
+    );
+
+    const details = screen.getByTitle(fullDetails);
+    expect(details).toHaveTextContent(fullDetails);
+    expect(details).toBeVisible();
+  });
 });
